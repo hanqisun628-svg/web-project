@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>1인당 GDP, 두 가지 시각화</title>
+    <style>
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        color: #17223b;
+        background: #f7f8fc;
+        font: 16px/1.6 system-ui, sans-serif;
+      }
+
+      header, main, footer {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      header { padding-top: 24px; }
+
+      header h1 { font-size: 1.6rem; margin: 0 0 6px; }
+      header p { margin: 0; color: #5a6480; }
+
+      nav {
+        display: flex;
+        gap: 8px;
+        max-width: 860px;
+        margin: 16px auto 8px;
+        padding: 0 20px;
+      }
+
+      nav button {
+        font: inherit;
+        padding: 8px 16px;
+        border: 1px solid #7455e9;
+        border-radius: 10px;
+        color: #30205c;
+        background: #ffffff;
+        cursor: pointer;
+      }
+
+      nav button:hover,
+      nav button[aria-pressed="true"] { background: #ece6ff; }
+
+      nav button:focus-visible,
+      a:focus-visible { outline: 3px solid #c56200; outline-offset: 2px; }
+
+      #status { max-width: 860px; margin: 8px auto 0; padding: 0 20px; color: #5a6480; font-size: 0.9rem; }
+
+      .panel {
+        margin: 16px 0 24px;
+        padding: 20px;
+        background: #ffffff;
+        border: 1px solid #e6e9f2;
+        border-radius: 14px;
+      }
+
+      .panel h2 { margin: 0 0 6px; }
+
+      .chart { position: relative; height: 320px; margin: 8px 0; }
+
+      .unit { color: #5a6480; font-size: 0.85rem; margin: 4px 0 14px; }
+
+      .interpretation {
+        padding: 12px 16px;
+        background: #f3f0ff;
+        border-radius: 10px;
+        color: #3a2a76;
+      }
+
+      .interpretation h3 { margin: 0 0 6px; font-size: 1rem; }
+      .interpretation p { margin: 0; }
+
+      .source { margin: 12px 0 0; font-size: 0.85rem; color: #5a6480; }
+      .source a { color: #30205c; }
+
+      footer { padding: 0 20px 40px; }
+      footer a { color: #30205c; }
+
+      [hidden] { display: none !important; }
+
+      @media (max-width: 600px) {
+        .chart { height: 260px; }
+        header, main, footer { padding: 0 16px; }
+        nav { padding: 0 16px; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <h1>1인당 GDP, 두 가지 시각화</h1>
+      <p>세계은행(World Bank) 공개 데이터를 두 관점에서 살펴봅니다. 탭을 눌러 전환해 보세요.</p>
+    </header>
+
+    <nav aria-label="그래프 선택">
+      <button type="button" data-panel="trend" aria-pressed="true">📈 연도별 추이</button>
+      <button type="button" data-panel="compare" aria-pressed="false">📊 국가별 비교</button>
+    </nav>
+
+    <p id="status" aria-live="polite">데이터를 불러오는 중…</p>
+
+    <main>
+      <!-- 탭 1: 연도별 추이 -->
+      <section id="trend" class="panel">
+        <h2>한국·일본·중국·미국의 연도별 추이 (2000–2023)</h2>
+        <div class="chart"><canvas id="chart-trend" aria-label="연도별 1인당 GDP 선 그래프"></canvas></div>
+        <p class="unit">단위: 1인당 GDP (현재 US$)</p>
+
+        <div class="interpretation">
+          <h3>의미와 해석</h3>
+          <p>
+            네 나라의 1인당 GDP를 선 그래프로 비교했습니다. 시간에 따른 추세가 잘 드러나는데,
+            한국과 중국은 이 기간 뚜렷하게 우상향했고 미국도 꾸준히 올랐습니다.
+            반면 일본은 2000년대 초반 이후 거의 정체된 모습입니다.
+            2023년 미국(약 8.3만 달러)이 가장 높고, 한국(약 3.6만 달러)은 일본(약 3.5만 달러)을 따라잡은 수준입니다.
+            다만 명목 달러 기준이라 환율·물가 변동이 반영되지 않아 실질 구매력과는 차이가 있을 수 있습니다.
+          </p>
+        </div>
+
+        <p class="source">
+          출처: <a href="https://data.worldbank.org" target="_blank" rel="noopener">세계은행(World Bank) 세계개발지표(WDI)</a> ·
+          지표 NY.GDP.PCAP.CD (1인당 GDP, 현재 US$) · 대상: 한국·일본·중국·미국 · 기간: 2000–2023
+        </p>
+      </section>
+
+      <!-- 탭 2: 국가별 비교 -->
+      <section id="compare" class="panel" hidden>
+        <h2>2023년 국가별 1인당 GDP 비교</h2>
+        <div class="chart"><canvas id="chart-compare" aria-label="2023년 국가별 1인당 GDP 막대 그래프"></canvas></div>
+        <p class="unit">단위: 1인당 GDP (현재 US$)</p>
+
+        <div class="interpretation">
+          <h3>의미와 해석</h3>
+          <p>
+            같은 데이터를 2023년 한 해의 국가별 크기 비교로 바꿔 보았습니다.
+            막대 그래프가 나라 사이의 차이를 한눈에 보여줍니다.
+            미국(약 8.3만 달러)이 가장 높고 독일(약 5.5만)·프랑스(약 4.5만)가 뒤를 잇습니다.
+            한국(약 3.6만)과 일본(약 3.5만)은 비슷하고, 중국은 약 1.3만 달러로 가장 낮습니다.
+            1인당 평균값이라 소득 분포를 보여주지 않고, 국가별 물가 차이도 반영하지 않아 실생활 체감과 다를 수 있습니다.
+          </p>
+        </div>
+
+        <p class="source">
+          출처: <a href="https://data.worldbank.org" target="_blank" rel="noopener">세계은행(World Bank) 세계개발지표(WDI)</a> ·
+          지표 NY.GDP.PCAP.CD (1인당 GDP, 현재 US$) · 대상: 한국·일본·중국·미국·독일·프랑스 · 기준 연도: 2023
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <a href="index.html">← 장소 탐험 페이지로 돌아가기</a>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <script src="statistics.js"></script>
+  </body>
+</html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>캠퍼스 세 장소 탐험</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+
+  <body>
+    <header class="site-header">
+      <h1>캠퍼스 세 장소 탐험</h1>
+      <p>버튼을 누르면 설명·사진·지도가 새로고침 없이 함께 바뀝니다.</p>
+    </header>
+
+    <nav class="place-nav" aria-label="장소 선택">
+      <button type="button" data-place="school" aria-pressed="true">학교정문</button>
+      <button type="button" data-place="restaurant" aria-pressed="false">식당</button>
+      <button type="button" data-place="playground" aria-pressed="false">운동장</button>
+    </nav>
+
+    <main>
+      <!-- 학교정문: 처음에 선택되어 있음 -->
+      <section id="school" class="place">
+        <div class="place-layout">
+          <img src="../images/학교정문.JPG" alt="학교 정문 전경">
+
+          <div class="place-info">
+            <h2>학교정문</h2>
+            <p class="place-desc">
+              학교에 들어오고 나갈 때 가장 먼저 만나는 곳입니다.
+              학생들과 교수님들이 이곳을 통해 학교를 드나듭니다.
+            </p>
+            <p class="place-reason">
+              추천 이유: 하루의 시작과 끝을 여는 곳이라, 캠퍼스의 첫인상을 가장 잘 보여주는 장소입니다.
+            </p>
+          </div>
+
+          <div class="map-box">
+            <iframe
+              title="학교정문 위치 지도"
+              src="https://maps.google.com/maps?q=37.4847877,126.8030121&z=17&output=embed"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen></iframe>
+          </div>
+        </div>
+      </section>
+
+      <!-- 식당 -->
+      <section id="restaurant" class="place" hidden>
+        <div class="place-layout">
+          <img src="../images/식당.JPG" alt="학교 식당 전경">
+
+          <div class="place-info">
+            <h2>식당</h2>
+            <p class="place-desc">
+              학생들과 교수님들이 함께 식사하는 학교 식당입니다.
+              맛있는 음식을 먹으면서 잠시 휴식을 취할 수 있는 곳입니다.
+            </p>
+            <p class="place-reason">
+              추천 이유: 공부에 지칠 때 든든한 한 끼로 힘을 충전할 수 있는 곳입니다.
+            </p>
+          </div>
+
+          <div class="map-box">
+            <iframe
+              title="식당 위치 지도"
+              src="https://maps.google.com/maps?q=37.486375,126.801125&z=17&output=embed"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen></iframe>
+          </div>
+        </div>
+      </section>
+
+      <!-- 운동장 -->
+      <section id="playground" class="place" hidden>
+        <div class="place-layout">
+          <img src="../images/운동장.JPG" alt="학교 운동장 전경">
+
+          <div class="place-info">
+            <h2>운동장</h2>
+            <p class="place-desc">
+              학생들이 운동을 하거나 산책하면서 휴식을 취하는 학교 운동장입니다.
+            </p>
+            <p class="place-reason">
+              추천 이유: 몸을 움직이면 스트레스가 풀리고 머리가 맑아지는, 넓고 자연을 느낄 수 있는 공간입니다.
+            </p>
+          </div>
+
+          <div class="map-box">
+            <iframe
+              title="운동장 위치 지도"
+              src="https://maps.google.com/maps?q=37.4877913,126.8008779&z=17&output=embed"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen></iframe>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>이번 주 다른 실습도 확인해 보세요.</p>
+      <p>
+        <a href="statistics.html">📊 통계 페이지 보기</a>
+        &nbsp; | &nbsp;
+        <a href="game.html">🎮 게임 하러 가기</a>
+      </p>
+      <p class="credit">사진: 직접 촬영 · 지도: Google Maps</p>
+    </footer>
+  </body>
+</html>
