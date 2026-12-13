@@ -185,7 +185,7 @@ python -m flask --app app run --port 5000
 
 ### Render 배포
 
-- Render 서비스 URL: (배포 후 입력)
+- Render 서비스 URL: https://week7-rainy-board.onrender.com
 - 관리자 아이디: `admin7` (비밀번호는 README·Git·스크린샷에 적지 않고 사이버캠퍼스 제출란에만 기재)
 - Root Directory: `week7`
 - Build Command: `pip install -r requirements.txt`
