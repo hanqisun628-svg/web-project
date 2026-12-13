@@ -131,3 +131,69 @@
 - 직접 수정한 부분: 문구를 직접 다듬고 예문 3개를 정했으며, 예문 버튼에 `type="button"`을 넣어 클릭해도 form이 제출되지 않게 했습니다.
 - 실행하여 확인한 내용: (로컬 Flask 실행과 Render 배포 후 직접 확인 예정)
 
+## 7주차 · 로그인하는 한 줄 게시판
+
+### 주제와 수정한 파일
+
+- 주제: **비 오는 날, 학교 앞 한 끼** — 비 오는 날 가장 먼저 먹고 싶은 메뉴를 한 줄로 남기는 게시판.
+- `app.py`: `BOARD_TITLE`을 "비 오는 날, 학교 앞 한 끼", `BOARD_QUESTION`을 "오늘 같은 비 오는 날, 가장 먼저 먹고 싶은 한 끼는?"으로 수정.
+- `templates/comments.html`: 초대 문구("우산 접고 한 그릇…")와 예시 답변 3개(칼국수 + 김밥 / 얼큰한 국밥 / 매콤한 떡볶이) 추가.
+- `static/style.css`: 파란 계열을 따뜻한 종이색·녹색 계열로 바꾸고 예시 답변 칩 스타일 추가.
+- 계정·권한·CSRF 검사와 DB 구조(`schema.sql`)는 그대로 유지.
+
+### 로컬 실행
+
+```bat
+set "SECRET_KEY=<64자리 무작위 값>"
+set "WEEK7_ADMIN_USERNAME=admin7"
+set "WEEK7_ADMIN_PASSWORD=<12자리 이상 실습용 값>"
+python -m flask --app app init-db
+python -m flask --app app ensure-admin
+python -m flask --app app run --port 5000
+```
+
+`instance/app.db`와 `.env`, 실제 비밀번호·`SECRET_KEY`는 Git에 올리지 않았습니다.
+
+### 두 계정 확인 결과
+
+| 확인 항목 | 결과 |
+| --- | --- |
+| `rain_a` 가입·로그인 | 성공, 상단에 `rain_a님` 표시 |
+| `rain_b` 가입·로그인 | 성공, 목록은 같지만 삭제 버튼은 본인 글에만 표시 |
+| `rain_a` 글 작성 | "비 오는 날엔 칼국수 한 그릇이요…" 저장·표시 |
+| `rain_b`가 `rain_a` 글 신고 | 성공, "신고를 받았습니다" 표시 |
+| 일반 계정으로 `/admin` 접근 | `403` 거부 |
+| 잘못된 비밀번호 | 로그인 실패 안내 |
+| 중복 아이디 가입 | "이미 사용 중인 아이디입니다" |
+| CSRF 값 없이 POST | `400` 거부 |
+| 글에 `<script>` 입력 | 문자로 표시되고 실행되지 않음 |
+| 서버 재시작 후 글 | 같은 DB에서 그대로 유지 |
+
+### 관리자 기능 확인 결과
+
+- `admin7`으로 로그인 → 상단 `관리 화면` 링크 표시.
+- 연습 계정·글 무작위 생성 → 연습 계정 2개, 글 4개 생성 확인.
+- `신고된 글만 보기`로 신고 1건이 있는 글만 필터링되는 것 확인.
+- `rain_b` 차단 → `rain_b · 차단됨` 표시, 다시 눌러 차단 해제 확인.
+- 연습 데이터 모두 삭제 → 연습 계정 0개, 직접 만든 계정과 글은 유지.
+- 관리자 계정은 사용자 관리 화면에서 차단되지 않음.
+
+### 실행 화면
+
+- 일반 화면: `week7/static/week7-home.png`
+- 관리 화면: `week7/static/week7-admin.png`
+
+### Render 배포
+
+- Render 서비스 URL: (배포 후 입력)
+- 관리자 아이디: `admin7` (비밀번호는 README·Git·스크린샷에 적지 않고 사이버캠퍼스 제출란에만 기재)
+- Root Directory: `week7`
+- Build Command: `pip install -r requirements.txt`
+- Start Command: `python -m flask --app app init-db && python -m flask --app app ensure-admin && gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 2`
+
+### AI 활용
+
+- 도움받은 작업: 제공 ZIP의 계정·세션·CSRF·관리자 구조를 유지한 채 게시판 주제와 문구, 색상, 예시 답변을 바꾸는 데 도움을 받았습니다.
+- 직접 확인한 부분: 두 계정으로 가입·로그인·글 작성·신고·삭제를 직접 수행하고, 관리자 화면에서 연습 데이터 생성·검색·신고 필터·차단·삭제를 시험했습니다.
+- 실행하여 확인한 내용: 위 표의 15개 항목을 로컬에서 확인했고, 서버를 재시작한 뒤에도 글이 남는 것을 확인했습니다.
+
