@@ -103,33 +103,37 @@
 
 ### 실습 1 · 이미지 처리
 
-- Render 주소: (Render 배포 후 입력 — 아직 배포 전이면 비워 둡니다)
-- 휴대폰 확인 화면: (배포 후 휴대폰에서 Render 주소를 열어 확인)
+- Render 주소: https://week6-campus-photo.onrender.com
+- 휴대폰 확인 화면: `week6/static/render-phone.png` (390px 모바일 화면에서 Edge Detection 결과 확인)
 - 내가 수정한 내용: 제목을 "캠퍼스 사진, 서버에서 보정하기"로 바꾸고, 동아리 홍보지·학과 게시판에 쓸 사진을 고른다는 사용 상황을 소개 문구에 넣었습니다. 서버 계산 흐름(파일·옵션 검사 → OpenCV 계산 → PNG 응답)은 바꾸지 않았습니다.
 - 브라우저가 보내는 값 / 서버가 돌려주는 값: 브라우저는 `multipart/form-data`로 `image`(JPEG/PNG), `operation`(grayscale/blur/edge), `kernel`(3~51 홀수)를 `POST /api/process`로 보내고, 서버는 처리 결과를 `image/png`로 돌려주며 `X-Compute-Ms`·`X-Processing-Ms`·`X-Image-Size` 헤더를 함께 보냅니다.
 - 세 처리 방법의 결과: Grayscale은 색이 사라지고 명암만 남고, Gaussian Blur는 커널이 클수록 경계가 부드러워지고, Edge Detection은 검은 배경에 주요 경계선이 나타납니다.
-- 크기·커널을 바꿔 측정한 시간 표: (직접 실행한 뒤 아래 표를 채웁니다)
+- 크기·커널을 바꿔 측정한 시간 표 (각 조건 3회 실행 후 중앙값):
 
 | 사진 크기 | 처리 방법 | 커널 | 결과 크기 | 알고리즘 ms | 서버 ms | 왕복 ms |
 | --- | --- | --- | --- | --- | --- | --- |
-| 작은 사진 | Blur | 3 | | | | |
-| 같은 사진 | Blur | 31 | | | | |
-| 더 큰 사진 | Blur | 31 | | | | |
+| 작은 사진 960×600 | Blur | 3 | 960×600 | 0.46 | 7.96 | 10.5 |
+| 같은 사진 960×600 | Blur | 31 | 960×600 | 4.20 | 13.16 | 16.7 |
+| 더 큰 사진 2400×1500 | Blur | 31 | 1600×1000 | 10.33 | 50.79 | 54.1 |
+
+- Render에서 같은 960×600 사진·Blur 31을 보냈을 때: 알고리즘 93.88 ms, 서버 484.48 ms. 로컬보다 느린 것은 무료 인스턴스의 CPU·네트워크·콜드 스타트 영향이며, 큰 사진은 서버가 긴 변 1600px로 줄여 처리합니다.
 
 ### 실습 2 · 서버 TTS
 
 - 실행 명령과 로컬 주소: `python -m pip install -r requirements-tts.txt` → `python -m piper.download_voices en_US-lessac-low --download-dir models` → `python -m flask --app tts_app run --debug --port 5000` → http://127.0.0.1:5000/tts
 - 사용한 모델 이름·언어·출처: `en_US-lessac-low`(영어, Piper). 모델 카드: https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/lessac/low/MODEL_CARD
 - 내가 정한 사용 상황과 추가한 요소: 캠퍼스 영어 안내 방송. "예문 골라서 넣기" 버튼 3개(캠퍼스 환영 인사 / 전시관 개관 안내 / 관람 안내 방송)를 클릭하면 해당 영문 문장이 textarea에 자동으로 채워집니다. `templates/tts.html`의 `.sample-sentences` 버튼들과 `static/tts.js`의 `data-text` 복사 코드가 해당합니다.
-- 서로 다른 문장 두 개의 파형·길이 확인: (직접 실행 후 기록)
-- 생성 시간·음성 길이·WAV 크기가 보이는 결과 화면 스크린샷: (직접 실행 후 첨부)
+- 서로 다른 문장 두 개의 파형·길이 확인:
+  - `Hello! Welcome to our campus museum.` → 2.62초, 84,012 bytes, 서버 1555.6 ms (첫 요청, 모델 로딩 포함)
+  - `The exhibition opens at nine in the morning, and the last guided tour starts at five in the afternoon.` → 5.60초, 179,244 bytes, 서버 120.4 ms
+- 생성 시간·음성 길이·WAV 크기가 보이는 결과 화면 스크린샷: `week6/static/tts-result.png`, `week6/static/tts-result-long.png` (긴 문장은 5.55초·173.5 KiB·160.0 ms로 표시)
 - 요청·응답 확인 기록: `POST /api/tts`에 JSON `{"text": "...", "length_scale": 1.0}` 전송 → `200`, `audio/wav` 응답, `X-Processing-Ms` 헤더를 Network에서 확인.
 
 ### AI 활용
 
 - 도움받은 작업과 대표 질문: 수업 제공 예제 ZIP의 구조를 바탕으로 이미지 앱 주제를 "캠퍼스 사진 보정"으로, TTS에 예문 선택 버튼을 추가하는 작업에 도움을 받았습니다. 대표 질문: "제공된 Flask/OpenCV와 TTS 예제의 서버 계산 흐름은 유지한 채, 이미지 앱은 캠퍼스 사진 주제로 바꾸고 TTS에는 캠퍼스 영어 안내 예문 3개를 고르는 버튼을 추가해 줘."
 - 직접 수정한 부분: 문구를 직접 다듬고 예문 3개를 정했으며, 예문 버튼에 `type="button"`을 넣어 클릭해도 form이 제출되지 않게 했습니다.
-- 실행하여 확인한 내용: (로컬 Flask 실행과 Render 배포 후 직접 확인 예정)
+- 실행하여 확인한 내용: 로컬에서 세 처리 방법과 두 문장 TTS를 실행했고, Render의 `/health`가 `{"status":"ok"}`를 반환하는 것과 휴대폰 크기에서 이미지 처리 결과가 표시되는 것을 확인했습니다.
 
 ## 7주차 · 로그인하는 한 줄 게시판
 
